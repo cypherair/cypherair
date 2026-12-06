@@ -59,9 +59,9 @@ final class KeyGenerationScreenModel {
     /// shows with rows disabled rather than hiding what this container can't build.
     var availableFamilies: [PGPKeyFamily] {
         guard configuration.lockedFamily == nil else {
-            return PGPKeyFamily.orderedFamilies
+            return PGPKeyFamily.generationFamilies
         }
-        return PGPKeyFamily.orderedFamilies.filter { family in
+        return PGPKeyFamily.generationFamilies.filter { family in
             guard family.custody == .deviceBound else {
                 return true
             }

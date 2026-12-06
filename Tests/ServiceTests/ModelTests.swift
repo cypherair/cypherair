@@ -830,10 +830,16 @@ final class ModelTests: XCTestCase {
         }
     }
 
-    func test_keyFamily_orderedFamiliesCoverEveryIdentityOnce() {
+    func test_keyFamily_generationOffersEveryFamilyButTheP256PairOnce() {
+        // #1092: P-256 may no longer be secure, so neither device-bound P-256
+        // family can be generated; every other family is offered exactly once.
+        let p256Families: Set<PGPKeyFamily> = [
+            .deviceBoundEcdsaNistP256EcdhNistP256V4,
+            .deviceBoundEcdsaNistP256EcdhNistP256,
+        ]
         XCTAssertEqual(
-            PGPKeyFamily.orderedFamilies.sorted { $0.rawValue < $1.rawValue },
-            PGPKeyFamily.allCases.sorted { $0.rawValue < $1.rawValue }
+            PGPKeyFamily.generationFamilies.sorted { $0.rawValue < $1.rawValue },
+            PGPKeyFamily.allCases.filter { !p256Families.contains($0) }.sorted { $0.rawValue < $1.rawValue }
         )
     }
 

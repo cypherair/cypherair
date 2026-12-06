@@ -19,6 +19,9 @@ struct ContactKeySummary: Identifiable, Hashable, Sendable {
     let manualVerificationState: ContactVerificationState
     let usageState: ContactKeyUsageState
     let certificationProjection: ContactCertificationProjection
+    /// Messages to this key, or signatures from it, rest on P-256 or
+    /// Curve25519 alone, as the engine reads the certificate.
+    let restsOnP256OrCurve25519: Bool
 
     var shortKeyId: String {
         IdentityPresentation.shortKeyId(from: fingerprint)

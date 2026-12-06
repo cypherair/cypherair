@@ -572,7 +572,7 @@ final class TutorialSessionStore {
                 ),
                 email: "bob@demo.invalid",
                 validity: .never,
-                family: .portableEd25519X25519
+                family: .portableMlDsa65Ed25519MlKem768X25519
             )
             guard isCurrentTutorialSession(
                 container: activeContainer,

@@ -22,13 +22,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CypherAir X is the enhanced edition of CypherAir — a fully offline OpenPGP encryption tool with zero network access and minimal permissions. Beyond CypherAir’s Portable Legacy and Portable Modern · High keys, it adds four more key families: Device-Bound Legacy, Device-Bound Modern, and Device-Bound Post-Quantum keys kept in this device’s Secure Enclave, plus Portable Post-Quantum keys that resist future quantum computers. CypherAir X remains fully open source on GitHub."
+            "value" : "CypherAir X is the enhanced edition of CypherAir — a fully offline OpenPGP encryption tool with zero network access and minimal permissions. Beyond CypherAir’s Portable Legacy and Portable Modern · High keys, it adds Device-Bound Post-Quantum keys kept in this device’s Secure Enclave, and Portable Post-Quantum keys that resist future quantum computers. CypherAir X remains fully open source on GitHub."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CypherAir X 是 CypherAir 的增强版——完全离线的 OpenPGP 加密工具，零网络访问，最小权限。在 CypherAir 的便携旧版与便携现代 · 高强度密钥之外，新增四个密钥家族：私钥由本机安全隔区保管的设备绑定旧版、设备绑定现代与设备绑定后量子密钥，以及可抵御未来量子计算机的便携后量子密钥。CypherAir X 在 GitHub 上保持完全开源。"
+            "value" : "CypherAir X 是 CypherAir 的增强版——完全离线的 OpenPGP 加密工具，零网络访问，最小权限。在 CypherAir 的便携旧版与便携现代 · 高强度密钥之外，新增私钥由本机安全隔区保管的设备绑定后量子密钥，以及可抵御未来量子计算机的便携后量子密钥。CypherAir X 在 GitHub 上保持完全开源。"
           }
         }
       }
@@ -2145,6 +2145,22 @@
         }
       }
     },
+    "contactdetail.curveWarning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key relies on P-256 or Curve25519 alone, which may no longer be secure. Ask this contact for a post-quantum key if their tools support one."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此密钥仅依赖 P-256 或 Curve25519，这些曲线可能不再安全。如果对方的工具支持，请向其索取后量子密钥。"
+          }
+        }
+      }
+    },
     "contactdetail.delete" : {
       "localizations" : {
         "en" : {
@@ -3409,6 +3425,38 @@
         }
       }
     },
+    "curveExposure.badge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key May Not Be Secure"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥可能不安全"
+          }
+        }
+      }
+    },
+    "curveExposure.badge.accessibility" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key may no longer be secure"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此密钥可能不再安全"
+          }
+        }
+      }
+    },
     "decrypt.button" : {
       "localizations" : {
         "en" : {
@@ -3869,6 +3917,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未验证"
+          }
+        }
+      }
+    },
+    "encrypt.curveExposure.confirm.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keys that rely on P-256 or Curve25519 alone: %@. These curves may no longer be secure, so someone who can break them could read this message."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以下密钥仅依赖 P-256 或 Curve25519：%@。这些曲线可能不再安全，能够攻破它们的人可能读取此消息。"
+          }
+        }
+      }
+    },
+    "encrypt.curveExposure.confirm.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Keys That May Not Be Secure?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要使用可能不安全的密钥吗？"
+          }
+        }
+      }
+    },
+    "encrypt.curveExposure.ownKey" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your Encrypt to Self key (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的“加密给自己”密钥（%@）"
           }
         }
       }
@@ -8325,6 +8421,38 @@
         }
       }
     },
+    "keydetail.curveWarning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key relies on P-256 or Curve25519 alone, which may no longer be secure. Create a post-quantum key for new messages, and keep this one to read older ones."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此密钥仅依赖 P-256 或 Curve25519，这些曲线可能不再安全。请为新消息创建后量子密钥，并保留此密钥以读取旧消息。"
+          }
+        }
+      }
+    },
+    "keydetail.curveWarning.createKey" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a Post-Quantum Key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建后量子密钥"
+          }
+        }
+      }
+    },
     "keydetail.delete" : {
       "localizations" : {
         "en" : {
@@ -8945,6 +9073,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "密钥版本"
+          }
+        }
+      }
+    },
+    "keyFamily.curve25519.warning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curve25519 may no longer be secure. Choose this only for people whose tools cannot use post-quantum keys."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curve25519 可能不再安全。仅在对方的工具无法使用后量子密钥时选择此类型。"
           }
         }
       }
@@ -11356,13 +11500,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nine key families to choose from. Device-Bound keys keep private keys inside this device’s Secure Enclave — they can never leave. Post-Quantum keys are designed to resist future quantum computers. Classical portable keys remain for full GnuPG compatibility."
+            "value" : "Seven key families to choose from. Device-Bound keys keep private keys inside this device’s Secure Enclave — they can never leave. Post-Quantum keys are designed to resist future quantum computers. Classical portable keys remain for full GnuPG compatibility."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "九个密钥家族可供选择。设备绑定密钥的私钥保存在本机安全隔区中，永不离开设备；后量子密钥旨在抵御未来的量子计算机；经典便携密钥依旧提供完整的 GnuPG 兼容性。"
+            "value" : "七个密钥家族可供选择。设备绑定密钥的私钥保存在本机安全隔区中，永不离开设备；后量子密钥旨在抵御未来的量子计算机；经典便携密钥依旧提供完整的 GnuPG 兼容性。"
           }
         }
       }
@@ -13619,6 +13763,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "联系人验证上下文不可用——暂时无法验证签名者"
+          }
+        }
+      }
+    },
+    "signature.curveWarning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone who can break P-256 or Curve25519 could have forged this signature."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能够攻破 P-256 或 Curve25519 的人可以伪造此签名。"
           }
         }
       }

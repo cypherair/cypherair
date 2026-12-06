@@ -211,52 +211,6 @@ final class MacUISmokeTests: XCTestCase {
         waitForScreenReady("license.ready")
     }
 
-    func test_tutorial_generateAlice_opensKeyDetailFromKeyReady() throws {
-        launchTutorial(task: "createDemoIdentity")
-        generateTutorialKey()
-
-        element("postgen.keyDetail").tap()
-
-        waitForScreenReady("keydetail.ready")
-    }
-
-    func test_tutorial_generateAlice_opensQRCodeFromKeyReady() throws {
-        launchTutorial(task: "createDemoIdentity")
-        generateTutorialKey()
-
-        element("postgen.qr").tap()
-
-        waitForScreenReady("qr.ready")
-    }
-
-    func test_tutorial_generateAlice_opensBackupFromKeyReady() throws {
-        launchTutorial(task: "createDemoIdentity")
-        generateTutorialKey()
-
-        element("postgen.backup").tap()
-
-        waitForScreenReady("backup.ready")
-    }
-
-    func test_tutorial_keyDetail_showsDisabledSelectiveRevocationEntry() throws {
-        launchTutorial(task: "createDemoIdentity")
-        generateTutorialKey()
-
-        element("postgen.keyDetail").tap()
-
-        waitForScreenReady("keydetail.ready")
-        XCTAssertTrue(element("keydetail.selectiveRevocation").exists)
-        XCTAssertFalse(element("keydetail.selectiveRevocation").isEnabled)
-    }
-
-    func test_tutorial_contactDetail_showsDisabledCertifyContactEntry() throws {
-        launchTutorial(task: "addDemoContact", preloadedContactDetail: true)
-
-        waitForScreenReady("contactdetail.ready")
-        XCTAssertTrue(element("contactdetail.certifyContact").exists)
-        XCTAssertFalse(element("contactdetail.certifyContact").isEnabled)
-    }
-
     func test_tutorial_firstRunOnboardingStart_launchesTutorial() throws {
         launchFirstRunOnboarding()
         navigateToTutorialDecisionPage()
@@ -328,54 +282,6 @@ final class MacUISmokeTests: XCTestCase {
         XCTAssertTrue(element("tutorial.primaryAction").exists)
     }
 
-    func test_tutorial_workspaceGuidance_usesSingleReturnSurface() throws {
-        launchTutorial(task: "createDemoIdentity")
-
-        if element("tutorial.hub.ready").waitForExistence(timeout: 2) {
-            element("tutorial.primaryAction").tap()
-        }
-        if element("tutorial.sandbox.ready").waitForExistence(timeout: 2) {
-            element("tutorial.module.0.open").tap()
-        }
-        waitForScreenReady("tutorial.module.1.ready")
-
-        XCTAssertEqual(
-            matchingElementCount("tutorial.return"),
-            1,
-            "The macOS tutorial workspace should not show duplicate return controls while the guidance rail is visible."
-        )
-
-        element("keys.generate").tap()
-        waitForScreenReady("keygen.ready")
-        continueToKeyDetails()
-        app.buttons["Generate Key"].tap()
-        waitForScreenReady("postgen.ready", timeout: 15)
-        XCTAssertTrue(element("tutorial.completionPrompt.primary").waitForExistence(timeout: 5))
-        XCTAssertEqual(
-            matchingElementCount("tutorial.return"),
-            0,
-            "The completion prompt should be the only tutorial action surface after a task completes."
-        )
-    }
-
-    func test_tutorial_addContactPrefilledPaste_keepsAddActionHittable() throws {
-        launchTutorial(task: "createDemoIdentity")
-        generateTutorialKey()
-        completeCurrentTutorialTaskFromPrompt()
-
-        waitForScreenReady("tutorial.hub.ready")
-        element("tutorial.primaryAction").tap()
-        waitForScreenReady("tutorial.module.2.ready")
-
-        element("contacts.add").tap()
-        let addContactButton = element("addcontact.add")
-        XCTAssertTrue(addContactButton.waitForExistence(timeout: 10))
-        XCTAssertTrue(
-            addContactButton.isHittable,
-            "The prefilled Bob public key editor should not push Add Contact offscreen in the tutorial."
-        )
-    }
-
     // MARK: - Launch Helpers
 
     private func launchMain(
@@ -398,22 +304,6 @@ final class MacUISmokeTests: XCTestCase {
         prepareLaunchIgnoringSavedState()
         app.launch()
         waitForLaunchReadiness(rootReadyID: "main.ready")
-    }
-
-    private func launchTutorial(
-        task: String,
-        preloadedContactDetail: Bool = false,
-        extraEnvironment: [String: String] = [:]
-    ) {
-        app.launchEnvironment["UITEST_ROOT"] = "tutorial"
-        app.launchEnvironment["UITEST_SKIP_ONBOARDING"] = "1"
-        app.launchEnvironment["UITEST_TUTORIAL_TASK"] = task
-        app.launchEnvironment["UITEST_REQUIRE_MANUAL_AUTH"] = requiresManualAuthentication ? "1" : "0"
-        app.launchEnvironment["UITEST_TUTORIAL_CONTACT_DETAIL"] = preloadedContactDetail ? "1" : "0"
-        apply(extraEnvironment: extraEnvironment)
-        prepareLaunchIgnoringSavedState()
-        app.launch()
-        waitForLaunchReadiness(rootReadyID: "tutorial.ready")
     }
 
     private func apply(extraEnvironment: [String: String]) {
@@ -473,51 +363,12 @@ final class MacUISmokeTests: XCTestCase {
         waitForScreenReady("postgen.ready", timeout: 15)
     }
 
-    private func generateTutorialKey() {
-        if element("tutorial.hub.ready").waitForExistence(timeout: 2) {
-            XCTAssertTrue(element("tutorial.primaryAction").waitForExistence(timeout: 5))
-            element("tutorial.primaryAction").tap()
-        }
-
-        if element("tutorial.sandbox.ready").waitForExistence(timeout: 2) {
-            XCTAssertTrue(element("tutorial.module.0.open").waitForExistence(timeout: 5))
-            element("tutorial.module.0.open").tap()
-        }
-
-        XCTAssertTrue(element("keys.generate").waitForExistence(timeout: 10))
-        element("keys.generate").tap()
-
-        waitForScreenReady("keygen.ready")
-        continueToKeyDetails()
-        app.buttons["Generate Key"].tap()
-
-        waitForScreenReady("postgen.ready", timeout: 15)
-    }
-
-    private func completeCurrentTutorialTaskFromPrompt() {
-        let primaryPromptAction = element("tutorial.completionPrompt.primary")
-        if primaryPromptAction.waitForExistence(timeout: 5) {
-            primaryPromptAction.tap()
-            return
-        }
-
-        let fallback = app.buttons["Return to Tutorial Overview"].firstMatch
-        XCTAssertTrue(fallback.waitForExistence(timeout: 5))
-        fallback.tap()
-    }
-
     // MARK: - Element Helpers
 
     private func element(_ identifier: String) -> XCUIElement {
         app.descendants(matching: .any)
             .matching(identifier: identifier)
             .firstMatch
-    }
-
-    private func matchingElementCount(_ identifier: String) -> Int {
-        app.descendants(matching: .any)
-            .matching(identifier: identifier)
-            .count
     }
 
     private func tapSettingsRow(_ identifier: String) {

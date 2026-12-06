@@ -11,8 +11,8 @@ struct TutorialConfigurationFactory {
                 defaultValue: "Alice Demo"
             ),
             prefilledEmail: "alice@demo.invalid",
-            // The tutorial demo identity uses the Modern (Ed25519+X25519) family.
-            lockedFamily: .portableEd25519X25519,
+            // Post-quantum, so the tutorial shows none of the P-256/Curve25519 warnings.
+            lockedFamily: .portableMlDsa65Ed25519MlKem768X25519,
             lockedExpiryTerm: KeyExpiryPolicy.defaultTerm,
             postGenerationBehavior: .suppressPrompt
         )
