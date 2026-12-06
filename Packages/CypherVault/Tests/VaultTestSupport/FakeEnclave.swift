@@ -30,6 +30,16 @@ public final class FakeEnclave: Enclave, @unchecked Sendable {
         try inner.keyAgreementKey(from: blob, credential: credential, context: context)
     }
 
+    public func makeKEMKey(context: LAContext) throws -> any EnclaveKEMKey {
+        let key = try inner.makeKEMKey(context: context)
+        state.withLock { $0.created.append(.presenceOnly) }
+        return key
+    }
+
+    public func kemKey(from blob: Data, context: LAContext) throws -> any EnclaveKEMKey {
+        try inner.kemKey(from: blob, context: context)
+    }
+
     public func makeCustodyKey(type: CustodyKeyType, credential: borrowing SensitiveBuffer, context: LAContext) throws -> any EnclaveCustodyKey {
         let key = try inner.makeCustodyKey(type: type, credential: credential, context: context)
         state.withLock { $0.created.append(type.policy) }

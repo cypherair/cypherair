@@ -58,16 +58,19 @@ final class AppVault: @unchecked Sendable {
     /// Argon2id, the system presence sheet, and Application Support.
     static func production(engine: PgpEngine) throws -> AppVault {
         let enclave = HardwareEnclave()
+        let portableKeys = IdentityEnvelopeStore.portableKeys()
+        let splitCustody = IdentityEnvelopeStore.splitCustody()
         return AppVault(
             vault: Vault(
                 enclave: enclave,
                 rootRows: KeychainRowStore(service: Vault.sealedRootService),
+                identityRows: [portableKeys.kind: portableKeys.rows, splitCustody.kind: splitCustody.rows],
                 stretcher: EngineStretcher(engine: engine),
                 authenticator: SystemAuthenticator()
             ),
             directory: try ProtectedDataDirectory.applicationSupport(),
-            portableKeys: .portableKeys(),
-            splitCustody: .splitCustody(),
+            portableKeys: portableKeys,
+            splitCustody: splitCustody,
             custody: .keychain(enclave: enclave)
         )
     }
@@ -81,16 +84,19 @@ final class AppVault: @unchecked Sendable {
                 CustodyRole.allCases.map { role in ("\(tier.rawValue).\(role.rawValue)", InMemoryRowStore()) }
             }
         )
+        let portableKeys = IdentityEnvelopeStore.portableKeys(rows: InMemoryRowStore())
+        let splitCustody = IdentityEnvelopeStore.splitCustody(rows: InMemoryRowStore())
         return AppVault(
             vault: Vault(
                 enclave: enclave,
                 rootRows: InMemoryRowStore(),
+                identityRows: [portableKeys.kind: portableKeys.rows, splitCustody.kind: splitCustody.rows],
                 stretcher: SandboxStretcher(),
                 authenticator: authenticator
             ),
             directory: try ProtectedDataDirectory(url: directory),
-            portableKeys: .portableKeys(rows: InMemoryRowStore()),
-            splitCustody: .splitCustody(rows: InMemoryRowStore()),
+            portableKeys: portableKeys,
+            splitCustody: splitCustody,
             custody: CustodyKeyStore(enclave: enclave) { tier, role in
                 custodyRows["\(tier.rawValue).\(role.rawValue)"]!
             }

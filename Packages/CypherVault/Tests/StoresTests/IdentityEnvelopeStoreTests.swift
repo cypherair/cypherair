@@ -16,7 +16,7 @@ final class IdentityEnvelopeStoreTests: XCTestCase {
         try await super.setUp()
         enclave = FakeEnclave()
         rows = InMemoryRowStore()
-        let vault = Vault(enclave: enclave, rootRows: InMemoryRowStore(), stretcher: FakeStretcher(), authenticator: CountingAuthenticator())
+        let vault = Vault(enclave: enclave, rootRows: InMemoryRowStore(), identityRows: [:], stretcher: FakeStretcher(), authenticator: CountingAuthenticator())
         session = try await vault.bootstrap(passphrase: .text("pass"), reason: "test")
         store = IdentityEnvelopeStore(kind: .secretCertificate, rows: rows)
     }
@@ -33,12 +33,13 @@ final class IdentityEnvelopeStoreTests: XCTestCase {
     }
 
     func test_sealThenOpen_roundTrips_underTheIdentityKey() throws {
+        let keysBefore = enclave.createdPolicies.count
         try store.seal(.text("secret certificate"), fingerprint: "ABCDEF0123", session: session)
         XCTAssertTrue(try store.contains(fingerprint: "abcdef0123"))
         XCTAssertEqual(try store.fingerprints(), ["abcdef0123"])
         let opened = try store.open(fingerprint: "abcdef0123", session: session, context: session.operationContext())
         XCTAssertTrue(opened.contentEquals(.text("secret certificate")))
-        XCTAssertEqual(enclave.createdPolicies.count, 2, "sealing a portable key creates no enclave key")
+        XCTAssertEqual(enclave.createdPolicies.count, keysBefore, "sealing a portable key creates no enclave key")
     }
 
     func test_replaceInPlace_thenDelete() throws {

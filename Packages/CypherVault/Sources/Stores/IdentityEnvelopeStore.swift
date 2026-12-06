@@ -3,16 +3,17 @@ import LocalAuthentication
 import Sealing
 import Vault
 
-/// Rows of secrets sealed against the identity wrapping key, one per key
-/// fingerprint: portable secret certificates, and split-custody classical
-/// halves. Sealing is software; opening is one enclave operation with the
-/// caller's operation context.
+/// Rows of secrets sealed against the identity wrapping key and the identity
+/// ML-KEM key, one per key fingerprint: portable secret certificates, and
+/// split-custody classical halves. Sealing is software; opening runs the
+/// enclave operations with the caller's operation context.
 public struct IdentityEnvelopeStore: Sendable {
     public static let portableKeyService = "com.cypherair.vault.portable-key"
     public static let splitCustodyService = "com.cypherair.vault.split-custody"
 
     public let kind: SealedPayloadKind
-    private let rows: any RowStore
+    /// The rows themselves, which the vault's unlock also reseals.
+    public let rows: any RowStore
 
     public init(kind: SealedPayloadKind, rows: any RowStore) {
         precondition(kind != .rootSecret, "the root has its own row")
@@ -31,14 +32,14 @@ public struct IdentityEnvelopeStore: Sendable {
     /// Seals `secret` for `fingerprint`, creating or replacing its row in place.
     public func seal(_ secret: borrowing SensitiveBuffer, fingerprint: String, session: UnlockedSession) throws(StoreError) {
         let account = try Self.normalize(fingerprint)
-        let envelope: EnclaveSealedEnvelope
+        let envelope: HybridSealedEnvelope
         do {
             envelope = try session.sealForIdentity(plaintext: secret, kind: kind, associatedData: Data(account.utf8))
         } catch {
             throw .vault(error)
         }
         let encoded: Data
-        do { encoded = try EnclaveSealedEnvelopeCodec.encode(envelope) } catch { throw .internalFailure("envelope encoding failed") }
+        do { encoded = try HybridSealedEnvelopeCodec.encode(envelope) } catch { throw .internalFailure("envelope encoding failed") }
         do { try rows.write(account: account, data: encoded) } catch { throw .vault(error) }
     }
 
@@ -48,8 +49,8 @@ public struct IdentityEnvelopeStore: Sendable {
         let data: Data?
         do { data = try rows.read(account: account) } catch { throw .vault(error) }
         guard let data else { throw .missing }
-        let envelope: EnclaveSealedEnvelope
-        do { envelope = try EnclaveSealedEnvelopeCodec.decode(data, expectedKind: kind) } catch { throw .damaged }
+        let envelope: SealedEnvelope
+        do { envelope = try SealedEnvelope.decode(data, expectedKind: kind) } catch { throw .damaged }
         guard envelope.associatedData == Data(account.utf8) else { throw .damaged }
         do {
             return try session.openIdentityEnvelope(envelope, kind: kind, context: context)

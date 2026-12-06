@@ -38,6 +38,16 @@ public struct HardwareEnclave: Enclave {
         )
         return HardwareKeyAgreementKey(key: key)
     }
+
+    public func makeKEMKey(context: LAContext) throws -> any EnclaveKEMKey {
+        guard isAvailable else { throw VaultError.enclaveUnavailable }
+        return try HardwareCustodyKey(type: .mlkem1024, accessControl: try EnclaveAccessPolicy.presenceOnly.makeAccessControl(), context: context)
+    }
+
+    public func kemKey(from blob: Data, context: LAContext) throws -> any EnclaveKEMKey {
+        guard isAvailable else { throw VaultError.enclaveUnavailable }
+        return try HardwareCustodyKey(type: .mlkem1024, blob: blob, context: context)
+    }
 }
 
 extension HardwareEnclave {
@@ -68,7 +78,7 @@ extension HardwareEnclave {
     }
 }
 
-struct HardwareCustodyKey: EnclaveCustodyKey {
+struct HardwareCustodyKey: EnclaveCustodyKey, EnclaveKEMKey {
     enum Key {
         case p256Signing(SecureEnclave.P256.Signing.PrivateKey)
         case p256KeyAgreement(SecureEnclave.P256.KeyAgreement.PrivateKey)

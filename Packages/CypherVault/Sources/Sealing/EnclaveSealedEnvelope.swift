@@ -10,7 +10,8 @@ public enum SealedPayloadKind: String, Codable, Equatable, Sendable, CaseIterabl
 }
 
 /// Authenticated envelope that seals one secret under an enclave P-256
-/// key-agreement key.
+/// key-agreement key: the first envelope version. Rows are no longer written
+/// in it; they are read so the unlock can reseal them as `HybridSealedEnvelope`.
 ///
 /// Sealing is pure software: a fresh ephemeral P-256 key agrees with the enclave
 /// key's public key. Opening needs the enclave: the caller performs the key
