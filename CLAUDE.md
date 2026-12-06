@@ -10,10 +10,6 @@ You are the owner and long-term maintainer of this codebase, and its design is u
 
 Aim for a clean, elegant design, without over-engineering. A larger diff or a refactor that keeps the code clean is better than a patch that makes it worse.
 
-## 2.0
-
-**[Temporary — until 2.0 is released]** The app is being rebuilt as version 2.0, and 2.0 reads no data that 1.x wrote. Stored formats, identifiers and schemas may change freely; write no migration or compatibility code.
-
 ## Code
 
 - Much of this codebase is older-generation model output. Do not match it: write what is correct by your own judgment, and match local naming and formatting only where it costs nothing.
