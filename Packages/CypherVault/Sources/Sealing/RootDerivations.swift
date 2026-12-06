@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-/// The two session values and the per-domain keys, all HKDF-SHA256 over the
+/// The three session values and the per-domain keys, all HKDF-SHA256 over the
 /// root secret with distinct labels. Nothing derived here is ever stored.
 public enum RootDerivations {
     public static let rootSecretLength = 32
@@ -16,6 +16,15 @@ public enum RootDerivations {
     public static func identityCredential(rootSecret: borrowing SensitiveBuffer) -> SensitiveBuffer {
         let key = derive(from: rootSecret, label: "CypherAir vault v1: identity credential")
         return SensitiveBuffer(count: identityCredentialLength) { destination in
+            key.withUnsafeBytes { destination.copyMemory(from: $0) }
+        }
+    }
+
+    /// The factor of every identity envelope. Unlike the identity credential,
+    /// it never goes to the enclave.
+    public static func identityEnvelopeFactor(rootSecret: borrowing SensitiveBuffer) -> SensitiveBuffer {
+        let key = derive(from: rootSecret, label: "CypherAir vault v2: identity envelope factor")
+        return SensitiveBuffer(count: 32) { destination in
             key.withUnsafeBytes { destination.copyMemory(from: $0) }
         }
     }

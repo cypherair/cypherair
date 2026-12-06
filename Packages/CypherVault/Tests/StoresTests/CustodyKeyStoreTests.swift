@@ -16,7 +16,7 @@ final class CustodyKeyStoreTests: XCTestCase {
     override func setUp() async throws {
         try await super.setUp()
         enclave = FakeEnclave()
-        let vault = Vault(enclave: enclave, rootRows: InMemoryRowStore(), stretcher: FakeStretcher(), authenticator: CountingAuthenticator())
+        let vault = Vault(enclave: enclave, rootRows: InMemoryRowStore(), identityRows: [:], stretcher: FakeStretcher(), authenticator: CountingAuthenticator())
         session = try await vault.bootstrap(passphrase: .text("pass"), reason: "test")
         let shared = OSAllocatedUnfairLockBox<[String: InMemoryRowStore]>([:])
         store = CustodyKeyStore(enclave: enclave) { tier, role in

@@ -41,6 +41,16 @@ public final class SoftwareEnclave: Enclave, Sendable {
         return SoftwareKeyAgreementKey(key: try P256.KeyAgreement.PrivateKey(rawRepresentation: decoded.raw), blob: blob)
     }
 
+    public func makeKEMKey(context: LAContext) throws -> any EnclaveKEMKey {
+        try SoftwareCustodyKey(type: .mlkem1024, credentialHash: nil)
+    }
+
+    public func kemKey(from blob: Data, context: LAContext) throws -> any EnclaveKEMKey {
+        let decoded = try JSONDecoder().decode(CustodyBlob.self, from: blob)
+        guard decoded.type == .mlkem1024, decoded.credentialHash == nil else { throw Self.refused }
+        return try SoftwareCustodyKey(type: .mlkem1024, serialized: decoded.key, credentialHash: nil)
+    }
+
     public func makeCustodyKey(type: CustodyKeyType, credential: borrowing SensitiveBuffer, context: LAContext) throws -> any EnclaveCustodyKey {
         guard type.policy.requiresCredential else { throw VaultError.internalFailure("this key type carries no credential") }
         return try SoftwareCustodyKey(type: type, credentialHash: Self.hash(credential))
@@ -85,7 +95,7 @@ struct SoftwareKeyAgreementKey: EnclaveKeyAgreementKey {
     }
 }
 
-struct SoftwareCustodyKey: EnclaveCustodyKey {
+struct SoftwareCustodyKey: EnclaveCustodyKey, EnclaveKEMKey {
     enum Key {
         case p256Signing(P256.Signing.PrivateKey)
         case p256KeyAgreement(P256.KeyAgreement.PrivateKey)

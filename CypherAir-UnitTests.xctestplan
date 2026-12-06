@@ -18,9 +18,11 @@
       "skippedTests" : [
         "DeviceApplicationPasswordProbeTests",
         "DeviceApplicationPasswordBiometricProbeTests",
+        "DeviceEnvelopeKeyProbeTests",
         "DevicePerformanceTests",
         "DeviceSecureEnclavePqcHighProbeTests",
-        "DeviceSystemMemoryTests"
+        "DeviceSystemMemoryTests",
+        "DeviceVaultUpgradeTests"
       ],
       "target" : {
         "containerPath" : "container:CypherAir.xcodeproj",

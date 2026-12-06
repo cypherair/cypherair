@@ -4,26 +4,35 @@ import LocalAuthentication
 import Sealing
 import Security
 
-/// The three flag sets an enclave key may be created with. This is the only
+/// The four flag sets an enclave key may be created with. This is the only
 /// place access controls are built, so the invariant that every key carries the
-/// application-password option, with the single ML-KEM exception, is a property
-/// of this enum rather than of every call site.
+/// application-password option, with the ML-KEM exception, is a property of
+/// this enum rather than of every call site.
 public enum EnclaveAccessPolicy: String, Sendable, CaseIterable {
-    /// The wrapping key and the identity wrapping key: user presence plus the
-    /// application password.
+    /// The vault's P-256 keys, the wrapping key and the identity wrapping key:
+    /// user presence plus the application password.
     case presenceAndPassword
+    /// The vault's ML-KEM keys: user presence alone, because the enclave cannot
+    /// decapsulate under the application-password option.
+    case presenceOnly
     /// Device-bound custody keys other than ML-KEM: any biometric plus the
     /// application password.
     case biometricAndPassword
-    /// ML-KEM custody keys only: the enclave cannot decapsulate under the
-    /// application-password option, so these carry the biometric alone.
+    /// ML-KEM custody keys: the biometric alone, for the same reason as
+    /// `presenceOnly`.
     case biometricOnly
 
-    public var requiresCredential: Bool { self != .biometricOnly }
+    public var requiresCredential: Bool {
+        switch self {
+        case .presenceAndPassword, .biometricAndPassword: true
+        case .presenceOnly, .biometricOnly: false
+        }
+    }
 
     var flags: SecAccessControlCreateFlags {
         switch self {
         case .presenceAndPassword: [.privateKeyUsage, .userPresence, .applicationPassword]
+        case .presenceOnly: [.privateKeyUsage, .userPresence]
         case .biometricAndPassword: [.privateKeyUsage, .biometryAny, .applicationPassword]
         case .biometricOnly: [.privateKeyUsage, .biometryAny]
         }
@@ -52,6 +61,14 @@ public protocol EnclaveKeyAgreementKey {
     func sharedSecret(withEphemeralPublicKeyX963 x963: Data) throws -> SharedSecret
 }
 
+/// An ML-KEM-1024 key that lives in the enclave. Sealing needs only its public
+/// key and blob; opening decapsulates inside the enclave.
+public protocol EnclaveKEMKey {
+    var dataRepresentation: Data { get }
+    var publicKeyRaw: Data { get }
+    func decapsulate(_ ciphertext: Data) throws -> SensitiveBuffer
+}
+
 /// The enclave as the vault sees it. The production implementation is CryptoKit,
 /// the sandbox and the tests use `SoftwareEnclave`.
 public protocol Enclave: Sendable {
@@ -72,6 +89,11 @@ public protocol Enclave: Sendable {
         credential: borrowing SensitiveBuffer,
         context: LAContext
     ) throws -> any EnclaveKeyAgreementKey
+
+    /// Creates an ML-KEM-1024 key under `presenceOnly`, for the vault's envelopes.
+    func makeKEMKey(context: LAContext) throws -> any EnclaveKEMKey
+    /// Reconstructs an envelope ML-KEM key from its blob for use with `context`.
+    func kemKey(from blob: Data, context: LAContext) throws -> any EnclaveKEMKey
 
     /// Creates a custody key whose policy requires a credential.
     func makeCustodyKey(type: CustodyKeyType, credential: borrowing SensitiveBuffer, context: LAContext) throws -> any EnclaveCustodyKey
