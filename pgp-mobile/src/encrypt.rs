@@ -1,10 +1,12 @@
 use std::io::Write;
 use std::sync::Arc;
 
+use openpgp::cert::prelude::*;
+use openpgp::packet::key;
 use openpgp::parse::Parse;
 use openpgp::policy::StandardPolicy;
 use openpgp::serialize::stream::*;
-use openpgp::types::RevocationStatus;
+use openpgp::types::{PublicKeyAlgorithm, RevocationStatus};
 use sequoia_openpgp as openpgp;
 
 use crate::error::PgpError;
@@ -89,26 +91,44 @@ pub(crate) fn collect_recipients(
     Ok(certs)
 }
 
-/// Collect Recipient objects from parsed certs. Must be called where certs are
-/// in scope so the borrowed Recipient references remain valid.
 pub(crate) fn build_recipients<'a>(
     certs: &'a [openpgp::Cert],
     policy: &'a StandardPolicy<'a>,
 ) -> Vec<Recipient<'a>> {
-    let mut recipient_keys: Vec<Recipient> = Vec::new();
-    for cert in certs {
-        for ka in cert
-            .keys()
-            .with_policy(policy, None)
-            .supported()
-            .alive()
-            .revoked(false)
-            .for_transport_encryption()
-        {
-            recipient_keys.push(ka.into());
-        }
+    certs
+        .iter()
+        .flat_map(|cert| session_key_recipients(cert, policy))
+        .map(Into::into)
+        .collect()
+}
+
+/// The keys of one certificate that receive a message's session key: its live
+/// encryption subkeys, narrowed to the post-quantum ones when it has any. A
+/// classical subkey beside a post-quantum one would otherwise let the message
+/// be read by breaking the classical key alone.
+pub(crate) fn session_key_recipients<'a>(
+    cert: &'a openpgp::Cert,
+    policy: &'a StandardPolicy<'a>,
+) -> Vec<ValidErasedKeyAmalgamation<'a, key::PublicParts>> {
+    let keys: Vec<_> = cert
+        .keys()
+        .with_policy(policy, None)
+        .supported()
+        .alive()
+        .revoked(false)
+        .for_transport_encryption()
+        .collect();
+    let is_post_quantum = |ka: &ValidErasedKeyAmalgamation<key::PublicParts>| {
+        matches!(
+            ka.key().pk_algo(),
+            PublicKeyAlgorithm::MLKEM768_X25519 | PublicKeyAlgorithm::MLKEM1024_X448
+        )
+    };
+    if keys.iter().any(is_post_quantum) {
+        keys.into_iter().filter(is_post_quantum).collect()
+    } else {
+        keys
     }
-    recipient_keys
 }
 
 /// Set up an optional signer for the message pipeline.
