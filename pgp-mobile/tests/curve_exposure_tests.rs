@@ -87,11 +87,11 @@ fn device_bound_p256(
 fn imported(
     engine: &PgpEngine,
     name: &'static str,
-    suite: CipherSuite,
+    builder: CertBuilder,
     expected: CurveExposure,
 ) -> Case {
-    let (cert, _) = CertBuilder::general_purpose(Some(format!("{name} <imported@example.test>")))
-        .set_cipher_suite(suite)
+    let (cert, _) = builder
+        .add_userid(format!("{name} <imported@example.test>"))
         .generate()
         .expect("imported key generates");
     let mut tsk = Vec::new();
@@ -193,9 +193,33 @@ fn every_family_and_imported_key_reports_whether_it_rests_on_p256_or_curve25519(
         },
         // A v4 key from another implementation, which the suite label would
         // call Curve25519: ECDSA and ECDH on NIST P-256.
-        imported(&engine, "imported P-256", CipherSuite::P256, exposed()),
+        imported(
+            &engine,
+            "imported P-256",
+            CertBuilder::general_purpose(None::<&str>).set_cipher_suite(CipherSuite::P256),
+            exposed(),
+        ),
         // RSA does not count.
-        imported(&engine, "imported RSA", CipherSuite::RSA2k, not_exposed()),
+        imported(
+            &engine,
+            "imported RSA",
+            CertBuilder::general_purpose(None::<&str>).set_cipher_suite(CipherSuite::RSA2k),
+            not_exposed(),
+        ),
+        // A primary key that only certifies, EdDSALegacy on Ed25519Legacy, and
+        // an RSA signing subkey: whoever breaks the primary can bind a signing
+        // key of their own, so signatures rest on it. No encryption subkey.
+        imported(
+            &engine,
+            "imported Ed25519 primary, RSA signing subkey",
+            CertBuilder::new()
+                .set_cipher_suite(CipherSuite::Cv25519)
+                .add_subkey(KeyFlags::empty().set_signing(), None, CipherSuite::RSA2k),
+            CurveExposure {
+                messages: false,
+                signing: true,
+            },
+        ),
     ];
 
     for case in cases {

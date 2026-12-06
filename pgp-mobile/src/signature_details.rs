@@ -55,9 +55,11 @@ impl DetailedSignatureStatus {
 pub struct DetailedSignatureEntry {
     pub status: DetailedSignatureStatus,
     pub signer_primary_fingerprint: Option<String>,
-    /// A valid signature whose signing key rests on P-256 or Curve25519 alone
-    /// (see `crate::curve_exposure`). False for every other status: only a
-    /// signature that verified is known to have been made by its key.
+    /// A valid signature whose signing key, or its certificate's primary key,
+    /// rests on P-256 or Curve25519 alone (see `crate::curve_exposure`). The
+    /// primary counts because breaking it lets anyone bind a signing key of
+    /// their own. False for every other status: only a signature that verified
+    /// is known to have been made by its key.
     pub made_by_p256_or_curve25519_key: bool,
 }
 
@@ -211,7 +213,8 @@ fn entry_from_result(result: &VerificationResult) -> DetailedSignatureEntry {
         Ok(GoodChecksum { ka, .. }) => DetailedSignatureEntry {
             status: DetailedSignatureStatus::Valid,
             signer_primary_fingerprint: Some(ka.cert().fingerprint().to_hex().to_lowercase()),
-            made_by_p256_or_curve25519_key: rests_on_p256_or_curve25519(ka.key()),
+            made_by_p256_or_curve25519_key: rests_on_p256_or_curve25519(ka.key())
+                || rests_on_p256_or_curve25519(ka.cert().primary_key().key()),
         },
         Err(VerificationError::MissingKey { .. }) => DetailedSignatureEntry {
             status: DetailedSignatureStatus::UnknownSigner,

@@ -8,8 +8,9 @@ struct DetailedSignatureVerification: Equatable {
         let signerPrimaryFingerprint: String?
         let contactsUnavailableReason: ContactsAvailability?
         let signerIdentity: SignatureVerification.SignerIdentity?
-        /// A verified signature whose signing key rests on P-256 or Curve25519
-        /// alone. Always false for a signature that did not verify.
+        /// A verified signature whose signing key, or its certificate's primary
+        /// key, rests on P-256 or Curve25519 alone. Always false for a
+        /// signature that did not verify.
         let madeByP256OrCurve25519Key: Bool
 
         init(

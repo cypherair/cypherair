@@ -16,7 +16,7 @@ use openpgp::crypto::mpi;
 use openpgp::packet::{key, Key};
 use openpgp::parse::Parse;
 use openpgp::policy::StandardPolicy;
-use openpgp::types::Curve;
+use openpgp::types::{Curve, RevocationStatus};
 use sequoia_openpgp as openpgp;
 
 use crate::encrypt::session_key_recipients;
@@ -39,6 +39,18 @@ pub fn curve_exposure(cert_data: &[u8]) -> Result<CurveExposure, PgpError> {
         reason: e.to_string(),
     })?;
     let policy = StandardPolicy::new();
+
+    // `revoked(false)` below sees only each key's own revocation, so the
+    // certificate's is checked here, as `encrypt` does.
+    if matches!(
+        cert.revocation_status(&policy, None),
+        RevocationStatus::Revoked(_)
+    ) {
+        return Ok(CurveExposure {
+            messages: false,
+            signing: false,
+        });
+    }
 
     let messages = session_key_recipients(&cert, &policy)
         .iter()
