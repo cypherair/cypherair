@@ -25,6 +25,15 @@ final class AppTemporaryArtifactStore: @unchecked Sendable {
     private let fileManager: FileManager
     private let temporaryDirectory: URL
 
+    /// Where the system puts its copy of a file another app shares to this one.
+    /// The app opens no shared file, so it keeps no copy. The path is the app's
+    /// own and never a URL it was handed: the app opens documents in place, so a
+    /// handed URL can be the user's original.
+    ///
+    /// None on the Mac, where the system makes no such copy, and where
+    /// `Documents` outside the sandbox is the user's own folder.
+    private let sharedFileInbox: URL?
+
     /// Paths this process handed out. The sweep no longer finishes before the
     /// session starts, so "present in `tmp/`" stopped meaning "abandoned" and
     /// something has to carry the difference.
@@ -41,6 +50,12 @@ final class AppTemporaryArtifactStore: @unchecked Sendable {
     ) {
         self.fileManager = fileManager
         self.temporaryDirectory = (temporaryDirectory ?? fileManager.temporaryDirectory).standardizedFileURL
+        #if os(macOS)
+        sharedFileInbox = nil
+        #else
+        sharedFileInbox = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("Inbox", isDirectory: true)
+        #endif
     }
 
     func makeStreamingArtifact(for inputURL: URL) throws -> AppTemporaryArtifact {
@@ -132,8 +147,24 @@ final class AppTemporaryArtifactStore: @unchecked Sendable {
         sweep(sparingLiveArtifacts: false)
     }
 
-    private func sweep(sparingLiveArtifacts: Bool) -> CleanupResult {
+    /// Erase every copy the system made of a file shared to the app.
+    func eraseSharedFileCopies() -> CleanupResult {
         var result = CleanupResult()
+        guard let sharedFileInbox,
+              let copies = try? fileManager.contentsOfDirectory(
+                  at: sharedFileInbox,
+                  includingPropertiesForKeys: nil
+              ) else {
+            return result
+        }
+        for copy in copies {
+            eraseItem(copy, result: &result)
+        }
+        return result
+    }
+
+    private func sweep(sparingLiveArtifacts: Bool) -> CleanupResult {
+        var result = eraseSharedFileCopies()
         for directoryName in Self.operationRootNames {
             eraseOperationRootContents(
                 named: directoryName,
@@ -269,10 +300,14 @@ final class AppTemporaryArtifactStore: @unchecked Sendable {
         }
     }
 
+    /// A folder named by a bare UUID is where the save dialog stages its own
+    /// copy of the file being saved. A save moves the copy out; a cancelled
+    /// save leaves it behind.
     private func shouldRemoveTemporaryItem(_ url: URL) -> Bool {
         let name = url.lastPathComponent
         return name.hasPrefix("export-")
             || name.hasPrefix("CypherAirGuidedTutorial-")
+            || UUID(uuidString: name) != nil
     }
 
     private func supportsFileProtection(for url: URL) throws -> Bool {

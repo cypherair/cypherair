@@ -46,6 +46,7 @@ struct CypherAirApp: App {
             container.appSettings.applyOnboardingCompletionOverrideForTesting(true)
         }
         container.sweepTemporaryArtifactsAtLaunch()
+        container.removeTemporaryArtifactsAtQuit()
         let tutorialStore = TutorialSessionStore()
         let incomingURLImportCoordinator = IncomingURLImportCoordinator(
             importLoader: PublicKeyImportLoader(qrService: container.qrService),
@@ -171,7 +172,8 @@ struct CypherAirApp: App {
         AppSceneIncomingURLRouter(
             incomingURLImportCoordinator: incomingURLImportCoordinator,
             tutorialStore: tutorialStore,
-            localDataResetRestartCoordinator: container.localDataResetRestartCoordinator
+            localDataResetRestartCoordinator: container.localDataResetRestartCoordinator,
+            temporaryArtifactStore: container.temporaryArtifactStore
         )
     }
 
