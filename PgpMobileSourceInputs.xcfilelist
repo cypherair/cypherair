@@ -11,6 +11,7 @@ $(SRCROOT)/pgp-mobile/src/bounded_walk.rs
 $(SRCROOT)/pgp-mobile/src/cert_signature.rs
 $(SRCROOT)/pgp-mobile/src/composite_classical.rs
 $(SRCROOT)/pgp-mobile/src/composite_kem.rs
+$(SRCROOT)/pgp-mobile/src/curve_exposure.rs
 $(SRCROOT)/pgp-mobile/src/decrypt.rs
 $(SRCROOT)/pgp-mobile/src/encrypt.rs
 $(SRCROOT)/pgp-mobile/src/error.rs

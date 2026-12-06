@@ -8,17 +8,23 @@ struct DetailedSignatureVerification: Equatable {
         let signerPrimaryFingerprint: String?
         let contactsUnavailableReason: ContactsAvailability?
         let signerIdentity: SignatureVerification.SignerIdentity?
+        /// A verified signature whose signing key, or its certificate's primary
+        /// key, rests on P-256 or Curve25519 alone. Always false for a
+        /// signature that did not verify.
+        let madeByP256OrCurve25519Key: Bool
 
         init(
             verificationState: SignatureVerification.VerificationState,
             signerPrimaryFingerprint: String?,
             contactsUnavailableReason: ContactsAvailability? = nil,
-            signerIdentity: SignatureVerification.SignerIdentity?
+            signerIdentity: SignatureVerification.SignerIdentity?,
+            madeByP256OrCurve25519Key: Bool = false
         ) {
             self.verificationState = verificationState
             self.signerPrimaryFingerprint = signerPrimaryFingerprint
             self.contactsUnavailableReason = contactsUnavailableReason
             self.signerIdentity = signerIdentity
+            self.madeByP256OrCurve25519Key = madeByP256OrCurve25519Key
         }
     }
 

@@ -119,7 +119,8 @@ enum PGPMessageResultMapper {
                     fingerprint: entry.signerPrimaryFingerprint,
                     contactKeys: contactKeysForVerification,
                     ownKeys: ownKeys
-                )
+                ),
+                madeByP256OrCurve25519Key: entry.madeByP256OrCurve25519Key
             )
         }
 

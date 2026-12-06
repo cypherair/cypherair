@@ -9,6 +9,7 @@ mod bounded_walk;
 pub mod cert_signature;
 mod composite_classical;
 mod composite_kem;
+pub mod curve_exposure;
 pub mod decrypt;
 pub mod encrypt;
 pub mod error;
@@ -34,6 +35,7 @@ use zeroize::Zeroizing;
 
 use crate::armor::ArmorKind;
 use crate::cert_signature::{CertificateSignatureResult, CertificationKind};
+use crate::curve_exposure::CurveExposure;
 use crate::decrypt::MessageQuantumSafety;
 use crate::error::PgpError;
 use crate::keys::{
@@ -474,6 +476,12 @@ impl PgpEngine {
     /// Detect the suite of a key based on its version and algorithms.
     pub fn detect_suite(&self, cert_data: Vec<u8>) -> Result<KeySuite, PgpError> {
         keys::detect_suite(&cert_data)
+    }
+
+    /// Whether messages to this certificate, and signatures from it, rest on
+    /// P-256 or Curve25519 alone.
+    pub fn curve_exposure(&self, cert_data: Vec<u8>) -> Result<CurveExposure, PgpError> {
+        curve_exposure::curve_exposure(&cert_data)
     }
 
     /// Validate contact-import data as a public certificate and return normalized metadata.

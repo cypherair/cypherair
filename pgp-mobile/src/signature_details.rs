@@ -3,6 +3,7 @@ use openpgp::parse::stream::{
 };
 use sequoia_openpgp as openpgp;
 
+use crate::curve_exposure::rests_on_p256_or_curve25519;
 use crate::decrypt::is_expired_error;
 
 /// Certificate-backed verification state for a signature entry or summary.
@@ -54,6 +55,12 @@ impl DetailedSignatureStatus {
 pub struct DetailedSignatureEntry {
     pub status: DetailedSignatureStatus,
     pub signer_primary_fingerprint: Option<String>,
+    /// A valid signature whose signing key, or its certificate's primary key,
+    /// rests on P-256 or Curve25519 alone (see `crate::curve_exposure`). The
+    /// primary counts because breaking it lets anyone bind a signing key of
+    /// their own. False for every other status: only a signature that verified
+    /// is known to have been made by its key.
+    pub made_by_p256_or_curve25519_key: bool,
 }
 
 /// Detailed result for in-memory verification APIs.
@@ -206,10 +213,13 @@ fn entry_from_result(result: &VerificationResult) -> DetailedSignatureEntry {
         Ok(GoodChecksum { ka, .. }) => DetailedSignatureEntry {
             status: DetailedSignatureStatus::Valid,
             signer_primary_fingerprint: Some(ka.cert().fingerprint().to_hex().to_lowercase()),
+            made_by_p256_or_curve25519_key: rests_on_p256_or_curve25519(ka.key())
+                || rests_on_p256_or_curve25519(ka.cert().primary_key().key()),
         },
         Err(VerificationError::MissingKey { .. }) => DetailedSignatureEntry {
             status: DetailedSignatureStatus::UnknownSigner,
             signer_primary_fingerprint: None,
+            made_by_p256_or_curve25519_key: false,
         },
         Err(VerificationError::BadKey { ka, error, .. }) => DetailedSignatureEntry {
             status: if is_expired_error(error) {
@@ -218,14 +228,17 @@ fn entry_from_result(result: &VerificationResult) -> DetailedSignatureEntry {
                 DetailedSignatureStatus::Bad
             },
             signer_primary_fingerprint: Some(ka.cert().fingerprint().to_hex().to_lowercase()),
+            made_by_p256_or_curve25519_key: false,
         },
         Err(VerificationError::BadSignature { ka, .. }) => DetailedSignatureEntry {
             status: DetailedSignatureStatus::Bad,
             signer_primary_fingerprint: Some(ka.cert().fingerprint().to_hex().to_lowercase()),
+            made_by_p256_or_curve25519_key: false,
         },
         Err(VerificationError::UnboundKey { cert, .. }) => DetailedSignatureEntry {
             status: DetailedSignatureStatus::Bad,
             signer_primary_fingerprint: Some(cert.fingerprint().to_hex().to_lowercase()),
+            made_by_p256_or_curve25519_key: false,
         },
         // A signature packet that is malformed, of an unknown type, or rejected
         // by a variant this build does not know: the engine never got as far as
@@ -235,6 +248,7 @@ fn entry_from_result(result: &VerificationResult) -> DetailedSignatureEntry {
         | Err(_) => DetailedSignatureEntry {
             status: DetailedSignatureStatus::Unverifiable,
             signer_primary_fingerprint: None,
+            made_by_p256_or_curve25519_key: false,
         },
     }
 }
@@ -253,6 +267,7 @@ mod tests {
                 status: status.clone(),
                 signer_primary_fingerprint: signer_primary_fingerprint
                     .map(std::string::ToString::to_string),
+                made_by_p256_or_curve25519_key: false,
             });
             let entry_index = (self.signatures.len() - 1) as u64;
             self.fold_summary(status, entry_index);

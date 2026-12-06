@@ -591,7 +591,8 @@ final class ModelTests: XCTestCase {
     func test_detailedSignatureVerification_missingCertificateMapsToUnavailableCertificate() {
         let entry = DetailedSignatureEntry(
             status: .unknownSigner,
-            signerPrimaryFingerprint: nil
+            signerPrimaryFingerprint: nil,
+            madeByP256OrCurve25519Key: false
         )
 
         let detailed = PGPMessageResultMapper.fileVerifyDetailedResult(
