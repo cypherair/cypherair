@@ -238,7 +238,7 @@ struct OnboardingKeyFamiliesPage: View {
             systemImage: "cpu",
             tint: .purple,
             title: String(localized: "onboarding.keyFamilies.title", defaultValue: "Secure Enclave & Post-Quantum"),
-            message: String(localized: "onboarding.keyFamilies.body", defaultValue: "Nine key families to choose from. Device-Bound keys keep private keys inside this device’s Secure Enclave — they can never leave. Post-Quantum keys are designed to resist future quantum computers. Classical portable keys remain for full GnuPG compatibility.")
+            message: String(localized: "onboarding.keyFamilies.body", defaultValue: "Seven key families to choose from. Device-Bound keys keep private keys inside this device’s Secure Enclave — they can never leave. Post-Quantum keys are designed to resist future quantum computers. Classical portable keys remain for full GnuPG compatibility.")
         ) {
             EmptyView()
         }
