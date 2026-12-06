@@ -13778,7 +13778,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能够攻破 P-256 或 Curve25519 的人可能伪造了此签名。"
+            "value" : "能够攻破 P-256 或 Curve25519 的人可以伪造此签名。"
           }
         }
       }
