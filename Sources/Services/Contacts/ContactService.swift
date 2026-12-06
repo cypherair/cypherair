@@ -608,6 +608,7 @@ final class ContactService: @unchecked Sendable {
         openGeneration &+= 1
         contactsAvailability = availability
         contactsSearchIndex = nil
+        summaryProjector.curveExposure.forgetAll()
     }
 }
 

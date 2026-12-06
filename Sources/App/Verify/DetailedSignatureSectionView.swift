@@ -8,13 +8,16 @@ struct DetailedSignatureSectionView: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 16) {
-                if signatureEntries.isEmpty {
+                if verification.signatures.isEmpty {
                     statusRow(for: verification.summaryVerification)
                 } else {
-                    ForEach(Array(signatureEntries.enumerated()), id: \.offset) { index, entryVerification in
-                        statusRow(for: entryVerification)
+                    ForEach(Array(verification.signatures.enumerated()), id: \.offset) { index, entry in
+                        statusRow(
+                            for: SignatureVerification(entry: entry),
+                            madeByP256OrCurve25519Key: entry.madeByP256OrCurve25519Key
+                        )
 
-                        if index < signatureEntries.count - 1 {
+                        if index < verification.signatures.count - 1 {
                             Divider()
                         }
                     }
@@ -57,13 +60,21 @@ struct DetailedSignatureSectionView: View {
     }
 
     @ViewBuilder
-    private func statusRow(for verification: SignatureVerification) -> some View {
+    private func statusRow(
+        for verification: SignatureVerification,
+        madeByP256OrCurve25519Key: Bool = false
+    ) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: verification.symbolName)
                 .foregroundStyle(verification.statusColor)
 
-            Text(verification.statusDescription)
-                .font(.subheadline)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verification.statusDescription)
+                    .font(.subheadline)
+                if madeByP256OrCurve25519Key {
+                    CurveExposureBadge()
+                }
+            }
         }
         .accessibilityElement(children: .combine)
     }

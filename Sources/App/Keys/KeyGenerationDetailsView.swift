@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Generation step 2: identity, expiry, and the Generate action for the family
 /// chosen on the picker. The header is the confirmation surface — it carries the
-/// custody badge and any in-flow interoperability warning before generation.
+/// custody badge and the family's interoperability and curve warnings before
+/// generation.
 struct KeyGenerationDetailsView: View {
     let model: KeyGenerationScreenModel
     let family: PGPKeyFamily
@@ -137,6 +138,13 @@ struct KeyGenerationDetailsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("keygen.details.interopWarning")
+            }
+
+            if let warning = family.familyCurveWarning {
+                Label(warning, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .accessibilityIdentifier("keygen.details.curveWarning")
             }
 
             Button {

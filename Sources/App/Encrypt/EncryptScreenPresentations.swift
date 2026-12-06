@@ -50,19 +50,20 @@ private struct EncryptScreenPresentations: ViewModifier {
                 }
             }
             .confirmationDialog(
-                String(localized: "encrypt.unverified.confirm.title", defaultValue: "Use Unverified Recipients?"),
+                model.encryptConfirmation?.title ?? "",
                 isPresented: Binding(
-                    get: { model.showUnverifiedRecipientsWarning },
-                    set: { if !$0 { model.dismissUnverifiedRecipientsWarning() } }
+                    get: { model.showsEncryptConfirmation },
+                    set: { if !$0 { model.dismissEncryptConfirmation() } }
                 ),
-                titleVisibility: .visible
-            ) {
+                titleVisibility: .visible,
+                presenting: model.encryptConfirmation
+            ) { _ in
                 Button(String(localized: "encrypt.unverified.confirm.action", defaultValue: "Encrypt Anyway")) {
-                    model.confirmEncryptWithUnverifiedRecipients()
+                    model.confirmEncrypt()
                 }
                 Button(String(localized: "common.cancel", defaultValue: "Cancel"), role: .cancel) { }
-            } message: {
-                Text(model.unverifiedRecipientsWarningMessage)
+            } message: { confirmation in
+                Text(confirmation.message)
             }
     }
 }

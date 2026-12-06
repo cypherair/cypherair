@@ -234,6 +234,9 @@ private struct ContactRowView: View {
                         color: .orange
                     )
                 }
+                if contact.preferredKey?.restsOnP256OrCurve25519 == true {
+                    CurveExposureBadge()
+                }
                 if !contact.canEncryptTo {
                     CypherStatusBadge(
                         title: String(localized: "contacts.noPreferredKey", defaultValue: "Needs Key"),

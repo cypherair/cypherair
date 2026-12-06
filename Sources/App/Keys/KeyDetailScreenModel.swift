@@ -77,6 +77,16 @@ final class KeyDetailScreenModel {
         keyManagement.keys.first { $0.fingerprint == fingerprint }
     }
 
+    /// Messages to this key, or signatures from it, rest on P-256 or Curve25519
+    /// alone, as the engine reads the certificate now.
+    var restsOnP256OrCurve25519: Bool {
+        guard let key,
+              let exposure = try? PGPCurveExposureAdapter.exposure(of: key.publicKeyData) else {
+            return false
+        }
+        return exposure.messages || exposure.signing
+    }
+
     var isDeviceBound: Bool {
         key?.privateKeyCustodyKind == .appleSecureEnclavePrivateOperations
     }

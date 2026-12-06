@@ -20,6 +20,45 @@ private struct OutgoingFormatQuestion: Equatable {
     let encryptToSelfKey: Data?
 }
 
+/// What the user is asked before a message is encrypted: the keys it would
+/// rest on that use P-256 or Curve25519 alone, and the recipients not yet
+/// verified. One question carries both, so the user answers once.
+struct EncryptConfirmation: Equatable {
+    let curveExposedKeyNames: [String]
+    let unverifiedRecipientNames: [String]
+
+    var title: String {
+        if curveExposedKeyNames.isEmpty {
+            String(localized: "encrypt.unverified.confirm.title", defaultValue: "Use Unverified Recipients?")
+        } else {
+            String(localized: "encrypt.curveExposure.confirm.title", defaultValue: "Use Keys That May Not Be Secure?")
+        }
+    }
+
+    var message: String {
+        var paragraphs: [String] = []
+        if !curveExposedKeyNames.isEmpty {
+            paragraphs.append(String.localizedStringWithFormat(
+                String(
+                    localized: "encrypt.curveExposure.confirm.message",
+                    defaultValue: "These keys rely on P-256 or Curve25519 alone, which may no longer be secure: %@. Someone who can break these curves could read this message."
+                ),
+                curveExposedKeyNames.formatted(.list(type: .and))
+            ))
+        }
+        if !unverifiedRecipientNames.isEmpty {
+            paragraphs.append(String.localizedStringWithFormat(
+                String(
+                    localized: "encrypt.unverified.confirm.message",
+                    defaultValue: "These recipients are not verified yet: %@. Continue only if you trust these keys."
+                ),
+                unverifiedRecipientNames.formatted(.list(type: .and))
+            ))
+        }
+        return paragraphs.joined(separator: "\n\n")
+    }
+}
+
 struct EncryptFileRequest {
     let fileURL: URL
     let recipientContactIds: [String]
@@ -86,7 +125,10 @@ final class EncryptScreenModel {
     private var encryptedFileOutput: TemporaryFileOutput?
 
     var encryptedFileURL: URL? { encryptedFileOutput?.fileURL }
-    var showUnverifiedRecipientsWarning = false
+    /// The question last put before encrypting. It outlives its dialog, so
+    /// the dialog keeps its title while it animates away.
+    var encryptConfirmation: EncryptConfirmation?
+    var showsEncryptConfirmation = false
     var textInputSectionEpoch = 0
 
     /// Quantum-safety of the currently displayed result, classified from the
@@ -430,18 +472,6 @@ final class EncryptScreenModel {
         ciphertext.flatMap { String(data: $0, encoding: .utf8) }
     }
 
-    var unverifiedRecipientsWarningMessage: String {
-        String.localizedStringWithFormat(
-            String(
-                localized: "encrypt.unverified.confirm.message",
-                defaultValue: "These recipients are not verified yet: %@. Continue only if you trust these keys."
-            ),
-            selectedUnverifiedContacts
-                .map { IdentityDisplayPresentation.displayName($0.displayName) }
-                .joined(separator: ", ")
-        )
-    }
-
     func handleAppear() {
         applyPrefilledPlaintextIfNeeded(from: configuration)
         let initialRecipientSelectionSignature = InitialRecipientSelectionSignature(configuration: configuration)
@@ -568,16 +598,23 @@ final class EncryptScreenModel {
             return
         }
 
-        if !unverifiedContacts(for: recipients).isEmpty {
-            showUnverifiedRecipientsWarning = true
+        let confirmation = EncryptConfirmation(
+            curveExposedKeyNames: curveExposedKeyNames(for: recipients),
+            unverifiedRecipientNames: unverifiedContacts(for: recipients).map {
+                IdentityDisplayPresentation.displayName($0.displayName)
+            }
+        )
+        if !confirmation.curveExposedKeyNames.isEmpty || !confirmation.unverifiedRecipientNames.isEmpty {
+            encryptConfirmation = confirmation
+            showsEncryptConfirmation = true
             return
         }
 
         performEncrypt(to: recipients)
     }
 
-    func confirmEncryptWithUnverifiedRecipients() {
-        showUnverifiedRecipientsWarning = false
+    func confirmEncrypt() {
+        showsEncryptConfirmation = false
         do {
             let recipients = try validatedEffectiveRecipientContactIdsForEncryption()
             performEncrypt(to: recipients)
@@ -586,8 +623,8 @@ final class EncryptScreenModel {
         }
     }
 
-    func dismissUnverifiedRecipientsWarning() {
-        showUnverifiedRecipientsWarning = false
+    func dismissEncryptConfirmation() {
+        showsEncryptConfirmation = false
     }
 
     func encryptText(validatedRecipientContactIds: [String]? = nil) {
@@ -800,7 +837,8 @@ final class EncryptScreenModel {
         selectedFileURL = nil
         selectedFileName = nil
         showFileImporter = false
-        showUnverifiedRecipientsWarning = false
+        encryptConfirmation = nil
+        showsEncryptConfirmation = false
         exportController.finish()
         textInputSectionEpoch &+= 1
     }
@@ -854,6 +892,35 @@ final class EncryptScreenModel {
             throw CypherAirError.noRecipientsSelected
         }
         return recipientContactIds
+    }
+
+    /// The keys a message to these recipients would rest on that use P-256 or
+    /// Curve25519 alone: each recipient's preferred key, then the Encrypt to
+    /// Self key when a copy is made. The engine answers for each certificate.
+    private func curveExposedKeyNames(for recipientContactIds: [String]) -> [String] {
+        func restsOnP256OrCurve25519(_ certificate: Data) -> Bool {
+            (try? PGPCurveExposureAdapter.exposure(of: certificate))?.messages == true
+        }
+
+        let recipientsById = Dictionary(
+            uniqueKeysWithValues: contactService.recipientContacts(matching: "").map { ($0.contactId, $0) }
+        )
+        let recipientKeys = (try? contactService.publicKeysForRecipientContactIDs(recipientContactIds)) ?? []
+        var names = zip(recipientContactIds, recipientKeys).compactMap { contactId, certificate in
+            restsOnP256OrCurve25519(certificate)
+                ? recipientsById[contactId].map { IdentityDisplayPresentation.displayName($0.displayName) }
+                : nil
+        }
+
+        if resolvedEncryptToSelf == true,
+           let ownKey = try? keyManagement.encryptToSelfIdentity(fingerprint: encryptToSelfFingerprint),
+           restsOnP256OrCurve25519(ownKey.publicKeyData) {
+            names.append(String.localizedStringWithFormat(
+                String(localized: "encrypt.curveExposure.ownKey", defaultValue: "your key (%@)"),
+                IdentityDisplayPresentation.displayName(from: ownKey.userId)
+            ))
+        }
+        return names
     }
 
     private func unverifiedContacts(for contactIds: [String]) -> [ContactRecipientSummary] {

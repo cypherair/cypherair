@@ -1,6 +1,8 @@
 import Foundation
 
 struct ContactSummaryProjector {
+    let curveExposure = ContactCurveExposureMemo()
+
     func identitySummaries(
         from snapshot: ContactsDomainSnapshot
     ) -> [ContactIdentitySummary] {
@@ -109,7 +111,8 @@ struct ContactSummaryProjector {
             isExpired: keyRecord.isExpired,
             manualVerificationState: keyRecord.manualVerificationState,
             usageState: keyRecord.usageState,
-            certificationProjection: keyRecord.certificationProjection
+            certificationProjection: keyRecord.certificationProjection,
+            restsOnP256OrCurve25519: curveExposure.restsOnP256OrCurve25519(keyRecord.publicKeyData)
         )
     }
 
@@ -153,5 +156,27 @@ struct ContactSummaryProjector {
         }
 
         return lhs.contactId < rhs.contactId
+    }
+}
+
+/// Whether a contact certificate rests on P-256 or Curve25519 alone, for
+/// messages to it or signatures from it. Summaries are projected on every
+/// render and the engine parses the whole certificate to answer, so each answer
+/// is kept in memory against the certificate's bytes until contacts close.
+final class ContactCurveExposureMemo {
+    private var answers: [Data: Bool] = [:]
+
+    func restsOnP256OrCurve25519(_ certificate: Data) -> Bool {
+        if let answer = answers[certificate] {
+            return answer
+        }
+        let exposure = try? PGPCurveExposureAdapter.exposure(of: certificate)
+        let answer = exposure.map { $0.messages || $0.signing } ?? false
+        answers[certificate] = answer
+        return answer
+    }
+
+    func forgetAll() {
+        answers.removeAll()
     }
 }

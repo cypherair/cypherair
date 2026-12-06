@@ -74,6 +74,30 @@ private struct KeyDetailScreenHostView: View {
         Group {
             if let key = model.key {
                 List {
+                    if model.restsOnP256OrCurve25519 {
+                        Section {
+                            Label {
+                                Text(String(
+                                    localized: "keydetail.curveWarning",
+                                    defaultValue: "This key relies on P-256 or Curve25519 alone, which may no longer be secure. Create a post-quantum key for new messages, and keep this one to read older ones."
+                                ))
+                            } icon: {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(.orange)
+                            }
+                            .font(.callout)
+                            .accessibilityIdentifier("keydetail.curveWarning")
+
+                            NavigationLink(value: AppRoute.keyGeneration) {
+                                Label(
+                                    String(localized: "keydetail.curveWarning.createKey", defaultValue: "Create a Post-Quantum Key"),
+                                    systemImage: "plus"
+                                )
+                            }
+                            .accessibilityIdentifier("keydetail.curveWarning.createKey")
+                        }
+                    }
+
                     Section {
                         LabeledContent(
                             String(localized: "keydetail.name", defaultValue: "Name"),

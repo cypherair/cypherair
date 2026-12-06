@@ -2145,6 +2145,22 @@
         }
       }
     },
+    "contactdetail.curveWarning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key relies on P-256 or Curve25519 alone, which may no longer be secure. Ask this contact for a post-quantum key if their tools support one."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此密钥仅依赖 P-256 或 Curve25519，这些曲线可能不再安全。如果对方的工具支持，请向其索取后量子密钥。"
+          }
+        }
+      }
+    },
     "contactdetail.delete" : {
       "localizations" : {
         "en" : {
@@ -3409,6 +3425,38 @@
         }
       }
     },
+    "curveExposure.badge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "May Not Be Secure"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可能不安全"
+          }
+        }
+      }
+    },
+    "curveExposure.badge.accessibility" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key may no longer be secure"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此密钥可能不再安全"
+          }
+        }
+      }
+    },
     "decrypt.button" : {
       "localizations" : {
         "en" : {
@@ -3869,6 +3917,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未验证"
+          }
+        }
+      }
+    },
+    "encrypt.curveExposure.confirm.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These keys rely on P-256 or Curve25519 alone, which may no longer be secure: %@. Someone who can break these curves could read this message."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些密钥仅依赖 P-256 或 Curve25519，这些曲线可能不再安全：%@。能够攻破这些曲线的人可能读取此消息。"
+          }
+        }
+      }
+    },
+    "encrypt.curveExposure.confirm.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Keys That May Not Be Secure?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要使用可能不安全的密钥吗？"
+          }
+        }
+      }
+    },
+    "encrypt.curveExposure.ownKey" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your key (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的密钥（%@）"
           }
         }
       }
@@ -8325,6 +8421,38 @@
         }
       }
     },
+    "keydetail.curveWarning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key relies on P-256 or Curve25519 alone, which may no longer be secure. Create a post-quantum key for new messages, and keep this one to read older ones."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此密钥仅依赖 P-256 或 Curve25519，这些曲线可能不再安全。请为新消息创建后量子密钥，并保留此密钥以读取旧消息。"
+          }
+        }
+      }
+    },
+    "keydetail.curveWarning.createKey" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a Post-Quantum Key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建后量子密钥"
+          }
+        }
+      }
+    },
     "keydetail.delete" : {
       "localizations" : {
         "en" : {
@@ -8945,6 +9073,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "密钥版本"
+          }
+        }
+      }
+    },
+    "keyFamily.curve25519.warning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curve25519 may no longer be secure. Choose this only for people whose tools cannot use post-quantum keys."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curve25519 可能不再安全。仅在对方的工具无法使用后量子密钥时选择此类型。"
           }
         }
       }

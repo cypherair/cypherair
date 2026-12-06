@@ -1,15 +1,15 @@
 import Foundation
 
 extension PGPKeyFamily {
-    /// Stable presentation order for key-family selection and key-detail surfaces.
-    static let orderedFamilies: [PGPKeyFamily] = [
+    /// The families key generation offers, in presentation order. The two
+    /// device-bound P-256 families are not among them: P-256 may no longer be
+    /// secure. Keys already made in those families keep working.
+    static let generationFamilies: [PGPKeyFamily] = [
         .portableEd25519LegacyCurve25519Legacy,
         .portableEd25519X25519,
         .portableEd448X448,
         .portableMlDsa65Ed25519MlKem768X25519,
         .portableMlDsa87Ed448MlKem1024X448,
-        .deviceBoundEcdsaNistP256EcdhNistP256V4,
-        .deviceBoundEcdsaNistP256EcdhNistP256,
         .deviceBoundMlDsa65Ed25519MlKem768X25519,
         .deviceBoundMlDsa87Ed448MlKem1024X448,
     ]
@@ -154,6 +154,24 @@ extension PGPKeyFamily {
                 localized: "keyFamily.interop.postQuantum.warning",
                 defaultValue: "Post-quantum keys work only with modern OpenPGP tools (RFC 9580/9980), not GnuPG or older software."
             )
+        }
+    }
+
+    /// Warning shown beside the interoperability warning before generating a
+    /// family that rests on Curve25519 alone. These families stay on offer
+    /// because stock GnuPG and released Thunderbird cannot use post-quantum
+    /// keys yet.
+    var familyCurveWarning: String? {
+        switch self {
+        case .portableEd25519LegacyCurve25519Legacy, .portableEd25519X25519:
+            String(
+                localized: "keyFamily.curve25519.warning",
+                defaultValue: "Curve25519 may no longer be secure. Choose this only for people whose tools cannot use post-quantum keys."
+            )
+        case .portableEd448X448, .portableMlDsa65Ed25519MlKem768X25519, .portableMlDsa87Ed448MlKem1024X448,
+             .deviceBoundEcdsaNistP256EcdhNistP256V4, .deviceBoundEcdsaNistP256EcdhNistP256,
+             .deviceBoundMlDsa65Ed25519MlKem768X25519, .deviceBoundMlDsa87Ed448MlKem1024X448:
+            nil
         }
     }
 
@@ -369,7 +387,7 @@ extension PGPKeyFamily {
 
     /// Families of a given custody within the supplied catalog, sorted by
     /// ascending tier so the picker's row order stays stable no matter how new
-    /// families are later appended to `orderedFamilies`.
+    /// families are later appended to `generationFamilies`.
     static func families(
         custody: Custody,
         in families: [PGPKeyFamily]
@@ -381,6 +399,6 @@ extension PGPKeyFamily {
 
     /// The family pre-selected when the generation picker opens.
     static var recommendedDefault: PGPKeyFamily {
-        orderedFamilies.first(where: { $0.isRecommended }) ?? orderedFamilies[0]
+        generationFamilies.first(where: { $0.isRecommended }) ?? generationFamilies[0]
     }
 }

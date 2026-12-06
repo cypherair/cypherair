@@ -18,6 +18,9 @@ struct ContactKeySummaryView: View {
                 )
                     .font(.body.weight(.medium))
                 Spacer()
+                if key.restsOnP256OrCurve25519 {
+                    CurveExposureBadge()
+                }
                 usageBadge
             }
 
@@ -47,6 +50,17 @@ struct ContactKeySummaryView: View {
                 Spacer()
                 Image(systemName: key.canEncryptTo ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .foregroundStyle(key.canEncryptTo ? .green : .red)
+            }
+
+            if key.restsOnP256OrCurve25519 {
+                Label(
+                    String(
+                        localized: "contactdetail.curveWarning",
+                        defaultValue: "This key relies on P-256 or Curve25519 alone, which may no longer be secure. Ask this contact for a post-quantum key if their tools support one."
+                    ),
+                    systemImage: "exclamationmark.triangle.fill"
+                )
+                .foregroundStyle(.orange)
             }
 
             if !key.isVerified {
