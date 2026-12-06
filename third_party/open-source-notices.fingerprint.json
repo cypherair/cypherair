@@ -1,8 +1,8 @@
 {
   "generatedBy": "scripts/generate_open_source_notices.py",
   "generationInputs": {
-    "pgp-mobile/Cargo.lock": "6c89b3a69873f9fcea56364c896e4fd82a1e9f7a112324a8fa07837ff2c57781",
-    "pgp-mobile/Cargo.toml": "002d4fd5b1dc26e7202e4b0505c80f6bd304fb19326e02516cb95b59a3dd16b1",
+    "pgp-mobile/Cargo.lock": "26077e6309a931a43290a2a4e775f8e3f493f830fbd4f7d885c708d7d7984110",
+    "pgp-mobile/Cargo.toml": "9f4850714dd174a193c822d98d5f95587c7bd9e43e3174f9eebc3f25fa641972",
     "scripts/generate_open_source_notices.py": "b5c7354a9c35a2935f593979fb59a8247aa969ec292350ddf650b54c3904fc20"
   },
   "licenseTexts": {
@@ -84,10 +84,10 @@
       "regex-1.13.1.txt": "89f73ea91fe3d4ae8c55edecf6b2c57b0b8aa0e15cd658c0440c5c0fcb23ee87",
       "regex-automata-0.4.18.txt": "89f73ea91fe3d4ae8c55edecf6b2c57b0b8aa0e15cd658c0440c5c0fcb23ee87",
       "regex-syntax-0.8.11.txt": "89f73ea91fe3d4ae8c55edecf6b2c57b0b8aa0e15cd658c0440c5c0fcb23ee87",
-      "rustix-1.1.5.txt": "c10d8af3537cf7220a9c64ea583cfd3a4a9e202f46b2dbbeb772c8341032020d",
+      "rustix-1.1.6.txt": "c10d8af3537cf7220a9c64ea583cfd3a4a9e202f46b2dbbeb772c8341032020d",
       "scroll-0.12.0.txt": "6e24b7455f0b9afefdf4f3efd59a56ce76a3020c2dc4371937e281fc5e587fd7",
       "semver-1.0.28.txt": "91b172ea152c35fbaf054d2e457e3238fa0e1365a13ce2d62d0c0d62c615cfb6",
-      "sequoia-openpgp-2.4.2.txt": "4eb79779fda8e85e4b40b3bf26c001682b904668111a95add40347124e88ec74",
+      "sequoia-openpgp-2.5.1.txt": "4eb79779fda8e85e4b40b3bf26c001682b904668111a95add40347124e88ec74",
       "serde-1.0.229.txt": "91b172ea152c35fbaf054d2e457e3238fa0e1365a13ce2d62d0c0d62c615cfb6",
       "serde_core-1.0.229.txt": "91b172ea152c35fbaf054d2e457e3238fa0e1365a13ce2d62d0c0d62c615cfb6",
       "serde_json-1.0.154.txt": "91b172ea152c35fbaf054d2e457e3238fa0e1365a13ce2d62d0c0d62c615cfb6",
@@ -136,7 +136,7 @@
   "notices": {
     "path": "Sources/Resources/OpenSourceNotices/open_source_notices.json",
     "recordCount": 122,
-    "sha256": "e986d56443fcb5815435874fb46a5d62aed7abbe473a4b261da1def64cd9e21d"
+    "sha256": "b2e65bbe0f2d14729822e8ef7a04ca1bf765ee4a8cde2ed7e3d1310d93d50924"
   },
   "regenerateCommand": "python3 scripts/generate_open_source_notices.py",
   "schemaVersion": 2

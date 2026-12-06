@@ -1122,12 +1122,12 @@
     ]
   },
   {
-    "id": "rustix@1.1.5",
+    "id": "rustix@1.1.6",
     "displayName": "rustix",
-    "version": "1.1.5",
+    "version": "1.1.6",
     "repositoryURL": "https://github.com/bytecodealliance/rustix",
     "licenseName": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
-    "licenseFileResourceName": "rustix-1.1.5.txt",
+    "licenseFileResourceName": "rustix-1.1.6.txt",
     "kind": "thirdParty",
     "isDirectDependency": false,
     "licenseSourceKind": "cratePackage",
@@ -1166,12 +1166,12 @@
     ]
   },
   {
-    "id": "sequoia-openpgp@2.4.2",
+    "id": "sequoia-openpgp@2.5.1",
     "displayName": "sequoia-openpgp",
-    "version": "2.4.2",
+    "version": "2.5.1",
     "repositoryURL": "https://gitlab.com/sequoia-pgp/sequoia",
     "licenseName": "LGPL-2.0-or-later",
-    "licenseFileResourceName": "sequoia-openpgp-2.4.2.txt",
+    "licenseFileResourceName": "sequoia-openpgp-2.5.1.txt",
     "kind": "thirdParty",
     "isDirectDependency": true,
     "licenseSourceKind": "cratePackage",
