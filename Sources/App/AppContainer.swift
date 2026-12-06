@@ -1,3 +1,8 @@
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 import Sealing
 import Stores
@@ -153,6 +158,21 @@ final class AppContainer: @unchecked Sendable {
         let temporaryArtifactStore = temporaryArtifactStore
         Task.detached(priority: .utility) {
             _ = temporaryArtifactStore.sweepAbandonedArtifacts()
+        }
+    }
+
+    /// At quit nothing is live any more, so everything goes, an output still on
+    /// a screen included, instead of waiting on disk for the next launch.
+    @MainActor
+    func removeTemporaryArtifactsAtQuit() {
+        #if os(macOS)
+        let willTerminate = NSApplication.willTerminateNotification
+        #else
+        let willTerminate = UIApplication.willTerminateNotification
+        #endif
+        let temporaryArtifactStore = temporaryArtifactStore
+        NotificationCenter.default.addObserver(forName: willTerminate, object: nil, queue: nil) { _ in
+            _ = temporaryArtifactStore.removeAllTemporaryArtifacts()
         }
     }
 
