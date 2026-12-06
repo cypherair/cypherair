@@ -41,7 +41,7 @@ struct EncryptConfirmation: Equatable {
             paragraphs.append(String.localizedStringWithFormat(
                 String(
                     localized: "encrypt.curveExposure.confirm.message",
-                    defaultValue: "These keys rely on P-256 or Curve25519 alone, which may no longer be secure: %@. Someone who can break these curves could read this message."
+                    defaultValue: "Keys that rely on P-256 or Curve25519 alone: %@. These curves may no longer be secure, so someone who can break them could read this message."
                 ),
                 curveExposedKeyNames.formatted(.list(type: .and))
             ))
@@ -916,7 +916,7 @@ final class EncryptScreenModel {
            let ownKey = try? keyManagement.encryptToSelfIdentity(fingerprint: encryptToSelfFingerprint),
            restsOnP256OrCurve25519(ownKey.publicKeyData) {
             names.append(String.localizedStringWithFormat(
-                String(localized: "encrypt.curveExposure.ownKey", defaultValue: "your key (%@)"),
+                String(localized: "encrypt.curveExposure.ownKey", defaultValue: "your Encrypt to Self key (%@)"),
                 IdentityDisplayPresentation.displayName(from: ownKey.userId)
             ))
         }

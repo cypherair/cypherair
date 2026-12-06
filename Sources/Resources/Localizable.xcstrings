@@ -22,13 +22,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CypherAir X is the enhanced edition of CypherAir — a fully offline OpenPGP encryption tool with zero network access and minimal permissions. Beyond CypherAir’s Portable Legacy and Portable Modern · High keys, it adds four more key families: Device-Bound Legacy, Device-Bound Modern, and Device-Bound Post-Quantum keys kept in this device’s Secure Enclave, plus Portable Post-Quantum keys that resist future quantum computers. CypherAir X remains fully open source on GitHub."
+            "value" : "CypherAir X is the enhanced edition of CypherAir — a fully offline OpenPGP encryption tool with zero network access and minimal permissions. Beyond CypherAir’s Portable Legacy and Portable Modern · High keys, it adds Device-Bound Post-Quantum keys kept in this device’s Secure Enclave, and Portable Post-Quantum keys that resist future quantum computers. CypherAir X remains fully open source on GitHub."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CypherAir X 是 CypherAir 的增强版——完全离线的 OpenPGP 加密工具，零网络访问，最小权限。在 CypherAir 的便携旧版与便携现代 · 高强度密钥之外，新增四个密钥家族：私钥由本机安全隔区保管的设备绑定旧版、设备绑定现代与设备绑定后量子密钥，以及可抵御未来量子计算机的便携后量子密钥。CypherAir X 在 GitHub 上保持完全开源。"
+            "value" : "CypherAir X 是 CypherAir 的增强版——完全离线的 OpenPGP 加密工具，零网络访问，最小权限。在 CypherAir 的便携旧版与便携现代 · 高强度密钥之外，新增私钥由本机安全隔区保管的设备绑定后量子密钥，以及可抵御未来量子计算机的便携后量子密钥。CypherAir X 在 GitHub 上保持完全开源。"
           }
         }
       }
@@ -3430,13 +3430,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "May Not Be Secure"
+            "value" : "Key May Not Be Secure"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可能不安全"
+            "value" : "密钥可能不安全"
           }
         }
       }
@@ -3926,13 +3926,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These keys rely on P-256 or Curve25519 alone, which may no longer be secure: %@. Someone who can break these curves could read this message."
+            "value" : "Keys that rely on P-256 or Curve25519 alone: %@. These curves may no longer be secure, so someone who can break them could read this message."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这些密钥仅依赖 P-256 或 Curve25519，这些曲线可能不再安全：%@。能够攻破这些曲线的人可能读取此消息。"
+            "value" : "以下密钥仅依赖 P-256 或 Curve25519：%@。这些曲线可能不再安全，能够攻破它们的人可能读取此消息。"
           }
         }
       }
@@ -3958,13 +3958,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "your key (%@)"
+            "value" : "your Encrypt to Self key (%@)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的密钥（%@）"
+            "value" : "你的“加密给自己”密钥（%@）"
           }
         }
       }
@@ -13763,6 +13763,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "联系人验证上下文不可用——暂时无法验证签名者"
+          }
+        }
+      }
+    },
+    "signature.curveWarning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone who can break P-256 or Curve25519 could have forged this signature."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能够攻破 P-256 或 Curve25519 的人可能伪造了此签名。"
           }
         }
       }

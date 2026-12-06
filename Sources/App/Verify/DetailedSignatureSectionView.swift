@@ -73,6 +73,12 @@ struct DetailedSignatureSectionView: View {
                     .font(.subheadline)
                 if madeByP256OrCurve25519Key {
                     CurveExposureBadge()
+                    Text(String(
+                        localized: "signature.curveWarning",
+                        defaultValue: "Someone who can break P-256 or Curve25519 could have forged this signature."
+                    ))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 }
             }
         }

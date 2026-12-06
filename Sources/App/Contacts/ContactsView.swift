@@ -224,24 +224,18 @@ private struct ContactRowView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(IdentityDisplayPresentation.displayName(contact.displayName))
-                    .font(.body.weight(.medium))
-                    .lineLimit(1)
-                if contact.hasUnverifiedKeys {
-                    CypherStatusBadge(
-                        title: String(localized: "contacts.unverified", defaultValue: "Unverified"),
-                        color: .orange
-                    )
+            // The badges move under the name when both no longer fit on one
+            // line, so a long name is not cut short to make room for them.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    name
+                    badges
                 }
-                if contact.preferredKey?.restsOnP256OrCurve25519 == true {
-                    CurveExposureBadge()
-                }
-                if !contact.canEncryptTo {
-                    CypherStatusBadge(
-                        title: String(localized: "contacts.noPreferredKey", defaultValue: "Needs Key"),
-                        color: .red
-                    )
+                VStack(alignment: .leading, spacing: 4) {
+                    name
+                    HStack(spacing: 6) {
+                        badges
+                    }
                 }
             }
             if let email = contact.primaryEmail {
@@ -272,5 +266,30 @@ private struct ContactRowView: View {
             }
         }
         .accessibilityIdentifier("contacts.row")
+    }
+
+    private var name: some View {
+        Text(IdentityDisplayPresentation.displayName(contact.displayName))
+            .font(.body.weight(.medium))
+            .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private var badges: some View {
+        if contact.hasUnverifiedKeys {
+            CypherStatusBadge(
+                title: String(localized: "contacts.unverified", defaultValue: "Unverified"),
+                color: .orange
+            )
+        }
+        if contact.preferredKey?.restsOnP256OrCurve25519 == true {
+            CurveExposureBadge()
+        }
+        if !contact.canEncryptTo {
+            CypherStatusBadge(
+                title: String(localized: "contacts.noPreferredKey", defaultValue: "Needs Key"),
+                color: .red
+            )
+        }
     }
 }

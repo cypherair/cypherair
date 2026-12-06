@@ -6,7 +6,7 @@ import SwiftUI
 struct CurveExposureBadge: View {
     var body: some View {
         CypherStatusBadge(
-            title: String(localized: "curveExposure.badge", defaultValue: "May Not Be Secure"),
+            title: String(localized: "curveExposure.badge", defaultValue: "Key May Not Be Secure"),
             color: .orange
         )
         .accessibilityLabel(
