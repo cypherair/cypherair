@@ -12,7 +12,8 @@ public enum RootDerivations {
         derive(from: rootSecret, label: "CypherAir vault v1: wrapping root key")
     }
 
-    /// The application password of every identity key.
+    /// The application password of the identity wrapping key and of every
+    /// device-bound key.
     public static func identityCredential(rootSecret: borrowing SensitiveBuffer) -> SensitiveBuffer {
         let key = derive(from: rootSecret, label: "CypherAir vault v1: identity credential")
         return SensitiveBuffer(count: identityCredentialLength) { destination in

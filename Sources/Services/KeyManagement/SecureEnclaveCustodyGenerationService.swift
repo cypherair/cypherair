@@ -7,7 +7,8 @@ import Vault
 /// Generates device-bound identities: a fresh custody key pair in the enclave
 /// under one approval, the certificate built through the engine's external
 /// signer, and for the post-quantum families the classical half sealed against
-/// the identity wrapping key. Any failure undoes what was created.
+/// the identity wrapping key and the identity ML-KEM key. Any failure undoes
+/// what was created.
 final class SecureEnclaveCustodyGenerationService: @unchecked Sendable {
     private let certificateBuilder: any SecureEnclaveCustodyCertificateBuilding
     private let vault: AppVault

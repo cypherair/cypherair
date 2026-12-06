@@ -4,8 +4,9 @@ import Sealing
 import Stores
 import Vault
 
-/// Opens a portable key's secret certificate for one operation: one enclave
-/// agreement with the identity wrapping key under the caller's context.
+/// Opens a portable key's secret certificate for one operation: the enclave
+/// agreement with the identity wrapping key and the decapsulation with the
+/// identity ML-KEM key, under the caller's context.
 final class PrivateKeyAccessService {
     private let vault: AppVault
     private let authenticationPromptCoordinator: AuthenticationPromptCoordinator

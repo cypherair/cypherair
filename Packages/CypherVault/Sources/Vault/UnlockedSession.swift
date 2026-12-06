@@ -4,8 +4,8 @@ import LocalAuthentication
 import Sealing
 import os
 
-/// The three session values and the identity keys, alive from unlock to
-/// relock. Relock erases the values; every later call throws `.locked`.
+/// The three session values and the identity wrapping and ML-KEM keys, alive
+/// from unlock to relock. Relock erases the values; every later call throws `.locked`.
 public final class UnlockedSession: @unchecked Sendable {
     private struct Values {
         var wrappingRootKey: SymmetricKey
@@ -61,7 +61,8 @@ public final class UnlockedSession: @unchecked Sendable {
         return context
     }
 
-    /// Seals `plaintext` against the identity keys. Pure software, no prompt.
+    /// Seals `plaintext` against the identity wrapping key and the identity
+    /// ML-KEM key. Pure software, no prompt.
     public func sealForIdentity(
         plaintext: borrowing SensitiveBuffer,
         kind: SealedPayloadKind,
@@ -85,8 +86,9 @@ public final class UnlockedSession: @unchecked Sendable {
     }
 
     /// Opens an identity envelope of either version: reconstructs the identity
-    /// keys with `context`, presenting the identity credential, runs the enclave
-    /// operations the version needs, then opens in software. Blocking while the
+    /// wrapping key with `context`, presenting the identity credential, and for
+    /// the hybrid version the identity ML-KEM key, runs their enclave
+    /// operations, then opens in software. Blocking while the
     /// enclave prompts; call off the main actor.
     public func openIdentityEnvelope(
         _ envelope: SealedEnvelope,

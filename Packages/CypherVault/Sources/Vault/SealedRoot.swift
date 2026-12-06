@@ -2,7 +2,8 @@ import Foundation
 import Sealing
 
 /// The sealed root's public, authenticated metadata: what the unlock needs
-/// before any prompt, and where the two identity keys live.
+/// before any prompt, and where the identity wrapping key and the identity
+/// ML-KEM key live.
 public struct SealedRootMetadata: Codable, Equatable, Sendable {
     public let stretchSalt: Data
     public let stretchParameters: UnlockStretchParameters

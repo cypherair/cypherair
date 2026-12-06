@@ -4,8 +4,8 @@ import Stores
 import Vault
 
 /// Generates and imports portable keys: the engine produces the secret
-/// certificate, the vault seals it against the identity wrapping key, and the
-/// key list records it. Sealing is software, so provisioning never prompts.
+/// certificate, the vault seals it against the identity wrapping key and the
+/// identity ML-KEM key, and the key list records it. Sealing is software, so provisioning never prompts.
 final class KeyProvisioningService {
 
     private let keyAdapter: PGPKeyOperationAdapter

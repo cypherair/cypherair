@@ -14,8 +14,9 @@ import Security
 public struct Vault: Sendable {
     public let enclave: any Enclave
     public let rootRows: any RowStore
-    /// The rows sealed against the identity keys, by payload kind. The unlock
-    /// reseals any it finds in the first envelope version.
+    /// The rows sealed against the identity wrapping key and the identity
+    /// ML-KEM key, by payload kind. The unlock reseals any it finds in the
+    /// first envelope version.
     public let identityRows: [SealedPayloadKind: any RowStore]
     public let stretcher: any PassphraseStretcher
     public let authenticator: any Authenticator
@@ -45,8 +46,8 @@ public struct Vault: Sendable {
     }
 
     /// Onboarding: one presence prompt, then a fresh root sealed under new
-    /// root keys, plus new identity keys whose password is the identity
-    /// credential.
+    /// root keys, plus a new identity wrapping key, whose password is the
+    /// identity credential, and a new identity ML-KEM key.
     public func bootstrap(passphrase: consuming SensitiveBuffer, reason: String) async throws(VaultError) -> UnlockedSession {
         guard enclave.isAvailable else { throw .enclaveUnavailable }
         guard try rootRows.read(account: Self.sealedRootAccount) == nil else { throw .internalFailure("a sealed root already exists") }
@@ -70,8 +71,9 @@ public struct Vault: Sendable {
     }
 
     /// Proves the current passphrase, then reseals the same root under new
-    /// root keys derived from the new passphrase. One prompt, one atomic row
-    /// update; nothing else on the device changes.
+    /// root keys, with the application password and the factor derived from
+    /// the new passphrase. One prompt, one atomic row update; nothing else on
+    /// the device changes.
     public func changePassphrase(
         current: consuming SensitiveBuffer,
         new: consuming SensitiveBuffer,
@@ -186,8 +188,9 @@ public struct Vault: Sendable {
     }
 
     /// Reseals every identity row still in the first envelope version. A row
-    /// that does not open stays as it is: its key reports the damage when
-    /// used, and the next unlock meets it again.
+    /// that fails stays as it is for the next unlock to meet: a damaged one
+    /// reports the damage when its key is used, and one that met a passing
+    /// Keychain or enclave failure is resealed then.
     func resealLegacyIdentityRows(session: UnlockedSession, context: LAContext) {
         for (kind, rows) in identityRows {
             guard let accounts = try? rows.accounts() else { continue }

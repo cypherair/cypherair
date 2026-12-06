@@ -3,10 +3,10 @@ import LocalAuthentication
 import Sealing
 import Vault
 
-/// Rows of secrets sealed against the identity keys, one per key fingerprint:
-/// portable secret certificates, and split-custody classical halves. Sealing
-/// is software; opening runs the enclave operations with the caller's
-/// operation context.
+/// Rows of secrets sealed against the identity wrapping key and the identity
+/// ML-KEM key, one per key fingerprint: portable secret certificates, and
+/// split-custody classical halves. Sealing is software; opening runs the
+/// enclave operations with the caller's operation context.
 public struct IdentityEnvelopeStore: Sendable {
     public static let portableKeyService = "com.cypherair.vault.portable-key"
     public static let splitCustodyService = "com.cypherair.vault.split-custody"

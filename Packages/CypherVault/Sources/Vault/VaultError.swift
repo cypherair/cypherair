@@ -31,7 +31,8 @@ public enum VaultError: Error, Equatable, Sendable {
     }
 
     /// Maps an error thrown by the enclave or by local authentication during an
-    /// operation on a password-protected key.
+    /// enclave operation. CryptoTokenKit −3 is the enclave refusing a key's
+    /// application password: a wrong passphrase.
     public static func fromEnclaveOperation(_ error: any Error) -> VaultError {
         let nsError = error as NSError
         if nsError.domain == LAError.errorDomain, let code = LAError.Code(rawValue: nsError.code) {
